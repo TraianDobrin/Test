@@ -87,7 +87,7 @@ td:last-child{overflow-wrap:anywhere}
   <section>
     <label class="drop" id="drop">
       <b>Attach document</b>
-      <small>.docx, .pdf or .txt · tap or drop here</small>
+      <small>.docx, .pdf or .txt · you get the same format back</small>
       <input type="file" id="fin" accept=".docx,.pdf,.txt,.md" hidden>
     </label>
     <div id="chip" class="chip" hidden>
@@ -116,7 +116,7 @@ td:last-child{overflow-wrap:anywhere}
   <section>
     <div class="head">
       <h2>English</h2>
-      <div><button class="btn" id="copy" disabled>Copy</button><button class="btn ghost" id="dltxt" hidden disabled>.txt</button><button class="btn ghost" id="dldocx" hidden disabled>.docx</button></div>
+      <div><button class="btn" id="copy" disabled>Copy</button><button class="btn ghost" id="dlpdf" disabled>.pdf</button><button class="btn ghost" id="dldocx" hidden disabled>.docx</button><button class="btn ghost" id="dltxt" disabled>.txt</button></div>
     </div>
     <pre class="out" id="en" aria-live="polite"><span class="pend">The translation appears here.</span></pre>
     <div id="warn" class="warn" hidden></div>
@@ -160,7 +160,7 @@ const DETS=[
 
 let st={on:Object.fromEntries(DETS.map(d=>[d.id,d.on])),terms:null};
 try{const s=JSON.parse(localStorage.getItem('rotrans.v1')||'null');if(s)st={...st,...s,on:{...st.on,...s.on}}}catch(e){}
-if(st.terms==null)st.terms='Ana Popescu\nMihai Ionescu';
+if(st.terms==null||st.terms==='Ana Popescu\nMihai Ionescu')st.terms='';
 const saveSt=()=>{try{localStorage.setItem('rotrans.v1',JSON.stringify(st))}catch(e){}};
 
 $('#dets').innerHTML=DETS.map(d=>`<label class="det"><input type="checkbox" data-d="${d.id}"${st.on[d.id]?' checked':''}><span>${esc(d.name)}</span></label>`).join('');
@@ -237,13 +237,16 @@ function render(){
   w.innerHTML=(lost.length?`<b>Missing from the English, add by hand:</b><ul>${lost.map(l=>{const v=tok.vals.get(l.t);return `<li>${esc(v.name)}: ${esc(v.v)} <small>(line ${l.i+1})</small></li>`}).join('')}</ul>`:'')+(untr?`<p style="margin:${lost.length?'10px':'0'} 0 0"><b>${untr} paragraph${untr===1?'':'s'} not translated.</b> Try again.</p>`:'');
  }else w.hidden=true;
  $('#map').innerHTML=[...tok.vals].map(([t,v])=>`<tr><td><code>${esc(t)}</code></td><td>${esc(v.v)}</td></tr>`).join('')||'<tr><td colspan="2"><small>Nothing hidden yet.</small></td></tr>';
- for(const b of ['#copy','#dltxt','#dldocx'])$(b).disabled=!done;
- $('#dldocx').hidden=!docx;$('#dltxt').hidden=false;
+ for(const b of ['#copy','#dltxt','#dldocx','#dlpdf'])$(b).disabled=!done;
+ $('#dldocx').hidden=!docx;
+ const fmt=docx?'docx':srcKind==='pdf'?'pdf':'txt';
+ for(const k of ['pdf','docx','txt'])$('#dl'+k).classList.toggle('ghost',k!==fmt);
+ $('#copy').classList.add('ghost');
 }
 const outText=()=>paras.map(p=>p.en==null?'':restore(p.en)).join('\n');
 
 // ---------- libraries, loaded only when a Word or PDF file is opened
-const LIBS={jszip:['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'],pdf:['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js']};
+const LIBS={jszip:['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'],pdf:['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'],jspdf:['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js']};
 const loaded={};
 function need(k){return loaded[k]||(loaded[k]=LIBS[k].reduce((pr,u)=>pr.then(()=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>{delete loaded[k];rej(new Error('Could not load the file reader. Check your connection.'))};document.head.appendChild(s)})),Promise.resolve()))}
 
@@ -271,10 +274,20 @@ async function docxBlob(){
  return docx.zip.generateAsync({type:'blob'});
 }
 async function pdfText(buf){
- const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;let t='';
- for(let i=1;i<=pdf.numPages;i++){const c=await (await pdf.getPage(i)).getTextContent();t+=c.items.map(x=>x.str+(x.hasEOL?'\n':'')).join('')+'\n\n'}
- return t.replace(/[ \t]+\n/g,'\n').replace(/([^\n.!?:;])\n(?=[^\n])/g,'$1 ').replace(/\n{3,}/g,'\n\n').trim();
+ const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;const pages=[];
+ for(let i=1;i<=pdf.numPages;i++){
+  const c=await (await pdf.getPage(i)).getTextContent();let out='',lastY=null,lh=12;
+  for(const x of c.items){
+   if(!x.str)continue;
+   const y=x.transform[5],h=x.height||lh;
+   if(lastY!==null&&Math.abs(y-lastY)>h*0.4){const gap=Math.abs(lastY-y);out+=gap>lh*1.7?'\n\n':(/[.!?:;]$/.test(out.trimEnd())?'\n':' ')}
+   out+=x.str;lastY=y;if(x.height)lh=x.height;
+  }
+  pages.push(out.replace(/[ \t]{2,}/g,' ').trim());
+ }
+ return pages.filter(Boolean).join('\n\n');
 }
+
 
 // ---------- translation through the server
 const ERR2={wrong_password:'Wrong password.',rate_limited:'Too many translations this hour. Try again later.',too_large:'This part is too large. Split the document.',not_configured:'The server has no API key set.'};
@@ -325,14 +338,28 @@ function save(name,data){
  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
-const base=()=>(docx?docx.name:'translation').replace(/\.[^.]+$/,'');
+let srcKind='paste',srcName=null,fontB64=null;
+const base=()=>(docx?docx.name:srcName||'translation').replace(/\.[^.]+$/,'');
+async function makePdf(text){
+ await need('jspdf');
+ if(!fontB64){const r=await fetch('/fonts/Inter-Regular.ttf');if(!r.ok)throw new Error('font');const u=new Uint8Array(await r.arrayBuffer());let b='';for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));fontB64=btoa(b)}
+ const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+ doc.addFileToVFS('Inter.ttf',fontB64);doc.addFont('Inter.ttf','Inter','normal');doc.setFont('Inter','normal');doc.setFontSize(11);
+ const M=20,W=210-2*M,LH=5.8;let y=M+4;
+ for(const para of text.split('\n')){
+  const lines=para.trim()?doc.splitTextToSize(para,W):[''];
+  for(const l of lines){if(y>297-M){doc.addPage();y=M+4}doc.text(l,M,y);y+=LH}
+ }
+ return doc.output('blob');
+}
 $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(outText());toast('Copied')}catch(e){toast('Copy was blocked. Select the text and copy it yourself.')}});
 $('#dltxt').addEventListener('click',()=>save(base()+'-EN.txt',outText()));
+$('#dlpdf').addEventListener('click',async()=>{try{save(base()+'-EN.pdf',await makePdf(outText()))}catch(e){toast('Couldn’t build the PDF.')}});
 $('#dldocx').addEventListener('click',async()=>{try{save(base()+'-EN.docx',await docxBlob())}catch(e){toast('Couldn’t build the Word file.')}});
 
 // ---------- inputs
 let tm;
-$('#src').addEventListener('input',()=>{$('#samp').hidden=true;warned=false;clearTimeout(tm);tm=setTimeout(build,200)});
+$('#src').addEventListener('input',()=>{$('#samp').hidden=true;srcKind='paste';srcName=null;warned=false;clearTimeout(tm);tm=setTimeout(build,200)});
 $('#dets').addEventListener('change',e=>{const d=e.target.dataset.d;if(d){st.on[d]=e.target.checked;saveSt();build()}});
 let tm2;$('#terms').addEventListener('input',e=>{st.terms=e.target.value;saveSt();clearTimeout(tm2);tm2=setTimeout(build,300)});
 
@@ -349,9 +376,9 @@ $('#fin').addEventListener('change',async e=>{
   }else if(ext==='pdf'){
    await need('pdf');const t=await pdfText(await f.arrayBuffer());
    if(!t)throw new Error('No text found in this PDF. It may be a scan.');
-   docx=null;$('#src').value=t;$('#chip').hidden=true;$('#srcwrap').hidden=false;$('#samp').hidden=true;
+   docx=null;srcKind='pdf';srcName=f.name;$('#src').value=t;$('#chip').hidden=true;$('#srcwrap').hidden=false;$('#samp').hidden=true;
   }else if(['txt','md'].includes(ext)){
-   docx=null;$('#src').value=await f.text();$('#chip').hidden=true;$('#srcwrap').hidden=false;$('#samp').hidden=true;
+   docx=null;srcKind='txt';srcName=f.name;$('#src').value=await f.text();$('#chip').hidden=true;$('#srcwrap').hidden=false;$('#samp').hidden=true;
   }else throw new Error('Open a .docx, .pdf or .txt file. Old .doc files need to be saved as .docx first.');
   fileMsg('');warned=false;build();
  }catch(err){fileMsg(err.message||'Could not read this file.')}

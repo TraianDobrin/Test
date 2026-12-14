@@ -18,6 +18,7 @@ if (!API_KEY) console.warn('ANTHROPIC_API_KEY is not set: translation requests w
 if (!PASSWORD) console.warn('APP_PASSWORD is not set: anyone with the link can spend your API credit.');
 
 const INDEX = fs.readFileSync(path.join(__dirname, 'public', 'index.html'));
+const FONT = fs.readFileSync(path.join(__dirname, 'public', 'fonts', 'Inter-Regular.ttf'));
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -105,6 +106,10 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', ...SECURITY_HEADERS });
     return res.end(INDEX);
+  }
+  if (req.method === 'GET' && url.pathname === '/fonts/Inter-Regular.ttf') {
+    res.writeHead(200, { 'Content-Type': 'font/ttf', 'Cache-Control': 'public, max-age=604800', ...SECURITY_HEADERS });
+    return res.end(FONT);
   }
   if (req.method === 'GET' && url.pathname === '/healthz') return send(res, 200, { ok: true });
 

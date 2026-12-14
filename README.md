@@ -4,7 +4,7 @@ Translates Romanian documents (pasted text, .docx, .pdf, .txt) into English **wi
 
 1. **Hide**: in the browser, CNP numbers, ID card series, IBANs, emails, phone numbers, card numbers and any names you list are replaced with placeholders such as `[[CNP_1]]`.
 2. **Translate**: only the masked text goes to this server, which forwards it to Claude (Opus 5.5) through the Anthropic API. Nothing is stored or logged.
-3. **Restore**: the browser puts the real values back. Word files come back as an English .docx.
+3. **Restore**: the browser puts the real values back. You get the same format back: .docx → .docx (styles kept), .pdf → a clean new .pdf (original layout is not kept), .txt → .txt.
 
 ## Deploy on Render
 
@@ -36,3 +36,7 @@ Then open <http://localhost:3000>. No dependencies to install (Node 18 or newer)
 
 - Names are only hidden if you list them. Text inside images or scanned PDFs is not read.
 - Machine translation is not a certified translation.
+
+## Credits
+
+`public/fonts/Inter-Regular.ttf` is Inter by Rasmus Andersson, under the SIL Open Font License 1.1. It is used for PDF export so Romanian letters (ă, â, î, ș, ț) print correctly.

@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: private-romanian-translator
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
+      - key: MODEL
+        value: claude-opus-5-5
+      - key: LIMIT_PER_HOUR
+        value: "60"

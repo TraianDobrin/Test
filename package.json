@@ -1,0 +1,9 @@
+{
+  "name": "private-romanian-translator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Translate Romanian documents to English without sending personal data: data is masked in the browser, only masked text is translated.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

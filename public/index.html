@@ -4,140 +4,133 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Private Romanian translator</title>
-<meta name="claude:search" content="A tool that translates Romanian documents into English without exposing personal data. It replaces CNP numbers, ID card series, IBANs, emails, phone numbers and names you list with placeholders on your device, sends only the masked text for translation, then puts the real values back into the English result. You paste text or open a Word, PDF or text file and copy or download the translation. Black and white layout with a mint header showing hide, translate and restore steps.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a0a0a);--ink:light-dark(#0a0a0a,#f1f1f1);--mute:light-dark(#555,#a5a5a5);--line:light-dark(#dedede,#2a2a2a);--soft:light-dark(#f5f5f5,#141414);--mint:#b8f5d0;--hl:light-dark(#b8f5d0,#1d4a31);--hlink:light-dark(#0a0a0a,#b8f5d0);--acc:light-dark(#0a0a0a,#b8f5d0);--bad:light-dark(#b3261e,#ff8a80)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.steps b{font-family:"Space Grotesk",Inter,system-ui,sans-serif}
-pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
 small{font-size:13px;color:var(--mute)}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:light-dark(var(--mint),#0a0a0a);color:light-dark(#0a0a0a,var(--mint));border-bottom:1px solid var(--line)}
+.top .wrap{padding-block:24px 20px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 6px;font-weight:700}
+.top p{margin:0}
+.steps{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.steps li{padding:8px}.steps b{font-size:16px}.steps span{font-size:12px}}
+.steps li{border:1.5px solid currentColor;border-radius:12px;padding:8px 12px}
+.steps b{display:block;font-size:18px;line-height:1.2}
+.steps span{font-size:13px;display:block}
+.steps li.on{background:light-dark(#0a0a0a,var(--mint));color:light-dark(var(--mint),#0a0a0a);border-color:transparent}
+
+main.wrap{padding-top:20px;padding-bottom:48px;display:grid;gap:20px}
+h2{font-size:20px;margin:0;font-weight:700}
+.drop{display:grid;place-items:center;text-align:center;gap:4px;border:2px dashed var(--ink);border-radius:16px;padding:28px 16px;cursor:pointer;background:var(--soft)}
+.drop.over{background:var(--hl)}
+.drop b{font-family:"Space Grotesk",Inter,sans-serif;font-size:22px}
+textarea,.field{width:100%;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+textarea{resize:vertical;display:block}
+.field{min-height:46px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:12px 0 8px}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+.chip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1.5px solid var(--ink);border-radius:12px;padding:12px 14px}
+.chip b{overflow-wrap:anywhere}
+.btn{min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.go{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+@media(max-width:520px){.go{grid-template-columns:minmax(0,1fr)}.go .btn{width:100%}}
+details{border:1px solid var(--line);border-radius:12px;padding:0 14px}
+details[open]{padding-bottom:14px}
+summary{cursor:pointer;font-weight:600;min-height:46px;display:flex;align-items:center}
+.det{display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer;min-height:40px}
+.det input{width:20px;height:20px;margin:0;accent-color:var(--acc);flex:none}
+.dets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));column-gap:16px}
+.head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.head div{display:flex;flex-wrap:wrap;gap:8px}
+.out{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:12px;padding:14px 16px;margin:0;max-height:60vh;overflow:auto;font:15px/1.6 Inter,system-ui,sans-serif;min-height:72px}
+mark{background:var(--hl);color:var(--hlink);border-radius:4px;padding:0 3px;font-weight:600}
+mark.tok{background:var(--ink);color:var(--bg)}
+.pend{color:var(--mute)}
+.warn{border:1.5px solid var(--bad);color:var(--bad);border-radius:12px;padding:12px 14px;margin-top:10px}
+.warn ul{margin:6px 0 0;padding-left:20px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 32px);text-align:center}
+#toast.on{opacity:1}
 </style>
 </head>
 <body>
 
-<style>
-.top{background:light-dark(var(--mint),#0a0a0a);color:light-dark(#0a0a0a,var(--mint));border-bottom:1px solid var(--line)}
-.top .wrap{padding-block:36px 30px}
-h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;font-weight:700;max-width:20ch}
-.top p{margin:0;max-width:62ch}
-.steps{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid currentColor;border-radius:14px;overflow:hidden}
-.steps li{padding:14px 16px;display:grid;gap:2px}
-.steps li+li{border-left:1.5px solid currentColor}
-.steps b{font-size:clamp(20px,3vw,28px);line-height:1.1}
-.steps span{font-size:14px}
-.steps li.on{background:light-dark(#0a0a0a,var(--mint));color:light-dark(var(--mint),#0a0a0a)}
-@media(max-width:600px){.steps{grid-template-columns:1fr}.steps li+li{border-left:0;border-top:1.5px solid currentColor}}
-</style>
 <header class="top">
   <div class="wrap">
-    <h1>Translate Romanian documents without exposing personal data</h1>
-    <p>Personal data is swapped for placeholders on your device. Only the masked text goes to the server for translation, and the real values are put back into the English version afterwards.</p>
+    <h1>Romanian → English, privately</h1>
+    <p>Personal data stays on your device.</p>
     <ol class="steps" aria-live="polite">
       <li id="s1"><b>Hide</b><span id="s1v">Nothing found yet</span></li>
-      <li id="s2"><b>Translate</b><span id="s2v">Ready when you are</span></li>
-      <li id="s3"><b>Restore</b><span id="s3v">Waiting for translation</span></li>
+      <li id="s2"><b>Translate</b><span id="s2v">Ready</span></li>
+      <li id="s3"><b>Restore</b><span id="s3v">Waiting</span></li>
     </ol>
   </div>
 </header>
 
-<style>
-main.wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:36px;padding-block:28px 64px}
-#work{order:2}#opts{order:1}
-@media(max-width:900px){main.wrap{grid-template-columns:minmax(0,1fr);gap:28px}#work{order:1}#opts{order:2}}
-h2{font-size:20px;margin:0 0 10px;font-weight:700}
-.det{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
-.det input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc);flex:none}
-.det b{display:block;font-weight:600}
-.blk{margin-top:28px}
-textarea{width:100%;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);resize:vertical}
-</style>
 <main class="wrap">
-  <aside id="opts">
-    <h2>Password</h2>
-    <input type="password" id="pw" autocomplete="current-password" placeholder="Set by whoever runs this site" style="width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg)">
-    <div class="blk">
-    <h2>Names and other words to hide</h2>
-    <textarea id="terms" rows="5" placeholder="One per line: names, street addresses, company names…"></textarea>
-    <small>Names can't be detected automatically. List them here so they are never sent.</small>
-    </div>
-
-    <div class="blk">
-      <h2>Also hide</h2>
-      <div id="dets"></div>
-    </div>
-  </aside>
-
-<style>
-.out{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:12px;padding:14px 16px;margin:0;max-height:460px;overflow:auto;font:15px/1.6 Inter,system-ui,sans-serif;min-height:80px}
-mark{background:var(--hl);color:var(--hlink);border-radius:4px;padding:0 3px;font-weight:600}
-mark.tok{background:var(--ink);color:var(--bg)}
-.pend{color:var(--mute)}
-.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--ink)}
-.btn:disabled{opacity:.45;cursor:default}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:26px 0 10px}
-.row div{display:flex;flex-wrap:wrap;gap:8px}
-.row h2{margin:0}
-.src-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-.chip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.chip b{overflow-wrap:anywhere}
-.warn{border:1.5px solid var(--bad);color:var(--bad);border-radius:12px;padding:12px 14px;margin-top:12px}
-.warn ul{margin:6px 0 0;padding-left:20px}
-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
-td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-td:last-child{overflow-wrap:anywhere}
-details{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:32px}
-</style>
-  <section id="work">
-    <div class="src-bar">
-      <h2 style="margin:0 auto 0 0">Romanian text</h2>
-      <label class="btn ghost" style="display:inline-flex;align-items:center">Open file<input type="file" id="fin" accept=".docx,.pdf,.txt,.md" hidden></label>
-    </div>
-    <div id="srcwrap">
-      <small id="samp">Sample contract with fictional names and test numbers. Paste your own text over it.</small>
-      <textarea id="src" rows="8" aria-label="Romanian text"></textarea>
-    </div>
+  <section>
+    <label class="drop" id="drop">
+      <b>Attach document</b>
+      <small>.docx, .pdf or .txt · tap or drop here</small>
+      <input type="file" id="fin" accept=".docx,.pdf,.txt,.md" hidden>
+    </label>
     <div id="chip" class="chip" hidden>
       <div><b id="fname"></b><br><small id="fnote"></small></div>
-      <button class="btn ghost" id="unload">Use pasted text instead</button>
+      <button class="btn ghost" id="unload">Remove</button>
     </div>
     <p id="fmsg" hidden><small></small></p>
-
-    <div class="row">
-      <h2>What gets sent</h2>
-      <div><button class="btn" id="go">Translate to English</button><button class="btn ghost" id="stop" hidden>Stop</button></div>
+    <div id="srcwrap">
+      <div class="or">or paste text<span id="samp" style="display:contents"> (sample below)</span></div>
+      <textarea id="src" rows="6" aria-label="Romanian text"></textarea>
     </div>
-    <pre class="out" id="masked" aria-label="Masked text that will be translated"></pre>
-    <small>Black tags are placeholders. The values behind them stay on this device. Translated by Claude Opus 5.5 through this site's server, which stores nothing.</small>
-
-    <div class="row">
-      <h2>English, with your data restored</h2>
-      <div><button class="btn" id="copy" disabled>Copy</button><button class="btn ghost" id="dltxt" hidden disabled>Download .txt</button><button class="btn ghost" id="dldocx" hidden disabled>Download .docx</button></div>
-    </div>
-    <pre class="out" id="en" aria-live="polite"><span class="pend">The translation will appear here.</span></pre>
-    <div id="warn" class="warn" hidden></div>
-
-    <details>
-      <summary>Placeholders and their values</summary>
-      <div class="scroll"><table><thead><tr><th>Placeholder</th><th>Type</th><th>Value</th></tr></thead><tbody id="map"></tbody></table></div>
-    </details>
-    <p><small>Detection can miss things, especially names you didn't list and text inside images. Check what gets sent before you translate, and review the English before you rely on it. Machine translation of legal documents is not a certified translation.</small></p>
   </section>
+
+  <details open>
+    <summary>Names to hide</summary>
+    <textarea id="terms" rows="3" placeholder="One per line: names, addresses, companies"></textarea>
+    <div class="dets" id="dets" style="margin-top:8px"></div>
+  </details>
+
+  <section class="go">
+    <input type="password" id="pw" class="field" autocomplete="current-password" placeholder="Password" aria-label="Password">
+    <button class="btn" id="go">Translate</button>
+    <button class="btn ghost" id="stop" hidden>Stop</button>
+  </section>
+
+  <section>
+    <div class="head">
+      <h2>English</h2>
+      <div><button class="btn" id="copy" disabled>Copy</button><button class="btn ghost" id="dltxt" hidden disabled>.txt</button><button class="btn ghost" id="dldocx" hidden disabled>.docx</button></div>
+    </div>
+    <pre class="out" id="en" aria-live="polite"><span class="pend">The translation appears here.</span></pre>
+    <div id="warn" class="warn" hidden></div>
+  </section>
+
+  <details>
+    <summary>What gets sent</summary>
+    <pre class="out" id="masked" aria-label="Masked text"></pre>
+    <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Placeholder</th><th>Value</th></tr></thead><tbody id="map"></tbody></table></div>
+  </details>
+
+  <p style="margin:0"><small>Unlisted names and text in images aren't detected. Machine translation, not certified.</small></p>
 </main>
 
-<style>
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 32px)}
-#toast.on{opacity:1}
-</style>
 <div id="toast" role="status"></div>
 
 <script>
@@ -160,7 +153,7 @@ const DETS=[
  {id:'email',p:1,tag:'EMAIL',name:'Email address',re:/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,on:true},
  {id:'phone',p:7,tag:'PHONE',name:'Phone number',note:'+40, 07…, +31, 06… and others',re:/(?:(?<![\w+])(?:\+|00)[1-9]\d{0,2}(?:[ .-]?\(?\d{1,4}\)?){2,5}|(?<!\d)0\d(?:[ .-]?\d){8}(?!\d))/g,ok:phoneOk,on:true},
  {id:'card',p:6,tag:'CARD',name:'Payment card',re:/(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)/g,ok:luhn,on:true},
- {id:'bsn',p:5,tag:'BSN',name:'BSN (Netherlands)',re:/(?<![\d.])\d(?:[ .]?\d){8}(?!\d)/g,ok:bsnOk,on:true},
+ {id:'bsn',p:5,tag:'BSN',name:'BSN (NL)',re:/(?<![\d.])\d(?:[ .]?\d){8}(?!\d)/g,ok:bsnOk,on:true},
  {id:'ip',p:4,tag:'IP',name:'IP address',re:/\b(?:\d{1,3}\.){3}\d{1,3}\b/g,ok:ipOk,on:false},
  {id:'date',p:9,tag:'DATE',name:'Dates',note:'Translated as-is when off',re:/\b(?:0?[1-9]|[12]\d|3[01])[./-](?:0?[1-9]|1[0-2])[./-](?:19|20)\d{2}\b/g,on:false}
 ];
@@ -170,7 +163,7 @@ try{const s=JSON.parse(localStorage.getItem('rotrans.v1')||'null');if(s)st={...s
 if(st.terms==null)st.terms='Ana Popescu\nMihai Ionescu';
 const saveSt=()=>{try{localStorage.setItem('rotrans.v1',JSON.stringify(st))}catch(e){}};
 
-$('#dets').innerHTML=DETS.map(d=>`<label class="det"><input type="checkbox" data-d="${d.id}"${st.on[d.id]?' checked':''}><span><b>${esc(d.name)}</b>${d.note?`<small>${esc(d.note)}</small>`:''}</span></label>`).join('');
+$('#dets').innerHTML=DETS.map(d=>`<label class="det"><input type="checkbox" data-d="${d.id}"${st.on[d.id]?' checked':''}><span>${esc(d.name)}</span></label>`).join('');
 $('#terms').value=st.terms;
 
 function find(text){
@@ -221,29 +214,29 @@ function build(){
  tok={byKey:new Map(),vals:new Map(),cnt:{}};hits=0;
  const srcs=docx?docx.paras.map(p=>p.src):$('#src').value.split('\n');
  paras=srcs.map(s=>({src:s,masked:mask(s),en:null,miss:false}));
- setS2('Ready when you are',false);
+ setS2('Ready',false);
  render();
 }
 
 function render(){
  $('#masked').innerHTML=paras.map(p=>tokHtml(p.masked)).join('\n')||'<span class="pend">Paste Romanian text above.</span>';
  const n=tok.vals.size;
- $('#s1v').textContent=n?`${hits} item${hits===1?'':'s'} hidden as ${n} placeholder${n===1?'':'s'}`:'Nothing found yet';
+ $('#s1v').textContent=n?`${hits} hidden`:'Nothing found yet';
  $('#s1').classList.toggle('on',n>0);
  const any=paras.some(p=>p.en!=null);
- $('#en').innerHTML=any?paras.map(p=>p.en==null?'<span class="pend">…</span>':restoreHtml(p.en)).join('\n'):'<span class="pend">The translation will appear here.</span>';
+ $('#en').innerHTML=any?paras.map(p=>p.en==null?'<span class="pend">…</span>':restoreHtml(p.en)).join('\n'):'<span class="pend">The translation appears here.</span>';
  // check every placeholder made it back
  const lost=[];let untr=0,back=0;
  paras.forEach((p,i)=>{if(p.en==null)return;if(p.miss)untr++;const got=tokensIn(p.en);for(const t of tokensIn(p.masked)){if(got.has(t))back++;else lost.push({t,i})}});
  const done=paras.length&&paras.every(p=>p.en!=null);
- $('#s3v').textContent=!any?'Waiting for translation':lost.length?`${back} restored, ${lost.length} missing`:`${back} value${back===1?'':'s'} put back`;
+ $('#s3v').textContent=!any?'Waiting':lost.length?`${back} restored, ${lost.length} missing`:`${back} restored`;
  $('#s3').classList.toggle('on',done&&!lost.length);
  const w=$('#warn');
  if(lost.length||untr){
   w.hidden=false;
-  w.innerHTML=(lost.length?`<b>Some values didn't come back from the translation.</b> Add them to the English text by hand:<ul>${lost.map(l=>{const v=tok.vals.get(l.t);return `<li>${esc(v.name)}: ${esc(v.v)} <small>(line ${l.i+1})</small></li>`}).join('')}</ul>`:'')+(untr?`<p style="margin:${lost.length?'10px':'0'} 0 0"><b>${untr} paragraph${untr===1?' was':'s were'} left in Romanian</b> because the translation skipped ${untr===1?'it':'them'}. Try translating again.</p>`:'');
+  w.innerHTML=(lost.length?`<b>Missing from the English, add by hand:</b><ul>${lost.map(l=>{const v=tok.vals.get(l.t);return `<li>${esc(v.name)}: ${esc(v.v)} <small>(line ${l.i+1})</small></li>`}).join('')}</ul>`:'')+(untr?`<p style="margin:${lost.length?'10px':'0'} 0 0"><b>${untr} paragraph${untr===1?'':'s'} not translated.</b> Try again.</p>`:'');
  }else w.hidden=true;
- $('#map').innerHTML=[...tok.vals].map(([t,v])=>`<tr><td><code>${esc(t)}</code></td><td>${esc(v.name)}</td><td>${esc(v.v)}</td></tr>`).join('')||'<tr><td colspan="3"><small>No placeholders yet.</small></td></tr>';
+ $('#map').innerHTML=[...tok.vals].map(([t,v])=>`<tr><td><code>${esc(t)}</code></td><td>${esc(v.v)}</td></tr>`).join('')||'<tr><td colspan="2"><small>Nothing hidden yet.</small></td></tr>';
  for(const b of ['#copy','#dltxt','#dldocx'])$(b).disabled=!done;
  $('#dldocx').hidden=!docx;$('#dltxt').hidden=false;
 }
@@ -284,7 +277,7 @@ async function pdfText(buf){
 }
 
 // ---------- translation through the server
-const ERR2={wrong_password:'Wrong password. Check it in the side panel.',rate_limited:'Too many translations this hour. Try again later.',too_large:'This part is too large. Split the document.',not_configured:'The server has no API key set.'};
+const ERR2={wrong_password:'Wrong password.',rate_limited:'Too many translations this hour. Try again later.',too_large:'This part is too large. Split the document.',not_configured:'The server has no API key set.'};
 let ctl=null;
 const pwBox=$('#pw');try{pwBox.value=localStorage.getItem('rotrans.pw')||''}catch(e){}
 pwBox.addEventListener('input',()=>{try{localStorage.setItem('rotrans.pw',pwBox.value)}catch(e){}});
@@ -308,7 +301,7 @@ $('#go').addEventListener('click',async()=>{
  render();
  try{
   for(let i=0;i<chunks.length;i++){
-   setS2(chunks.length>1?`Translating part ${i+1} of ${chunks.length}…`:'Translating…',true);
+   setS2(chunks.length>1?`Part ${i+1} of ${chunks.length}…`:'Translating…',true);
    const obj={};chunks[i].forEach((p,j)=>obj[j+1]=p.masked);
    const res=await api(obj,ctl.signal);
    chunks[i].forEach((p,j)=>{const t=res&&res[String(j+1)];if(typeof t==='string'&&t.trim()){p.en=t}else{p.en=p.masked;p.miss=true}});
@@ -323,7 +316,7 @@ $('#go').addEventListener('click',async()=>{
 $('#stop').addEventListener('click',()=>ctl&&ctl.abort());
 
 let warned=false;
-function confirmNoHits(){if(warned)return true;warned=true;setS2('Nothing was hidden. Press Translate again to send it anyway.',false);return false}
+function confirmNoHits(){if(warned)return true;warned=true;setS2('Nothing hidden. Tap again to send anyway.',false);return false}
 
 // ---------- copy and downloads
 let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2200)}
@@ -351,7 +344,7 @@ $('#fin').addEventListener('change',async e=>{
  try{
   if(ext==='docx'){
    docx=await openDocx(f);
-   $('#fname').textContent=f.name;$('#fnote').textContent=`${docx.paras.length} paragraphs. The English .docx keeps paragraphs and tables; bold or italic inside a sentence may shift.`;
+   $('#fname').textContent=f.name;$('#fnote').textContent=`${docx.paras.length} paragraphs · returns a .docx`;
    $('#chip').hidden=false;$('#srcwrap').hidden=true;
   }else if(ext==='pdf'){
    await need('pdf');const t=await pdfText(await f.arrayBuffer());
@@ -364,6 +357,10 @@ $('#fin').addEventListener('change',async e=>{
  }catch(err){fileMsg(err.message||'Could not read this file.')}
 });
 $('#unload').addEventListener('click',()=>{docx=null;$('#chip').hidden=true;$('#srcwrap').hidden=false;build()});
+const drop=$('#drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files;if(!f.length)return;try{$('#fin').files=f}catch(x){return}$('#fin').dispatchEvent(new Event('change'))});
 
 // ---------- start with a sample document
 $('#src').value=`Contract de închiriere
